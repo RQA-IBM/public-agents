@@ -40,6 +40,8 @@ logging.basicConfig(level=logging.DEBUG)
 MODEL   = os.getenv("MODEL_NAME", "gpt-4o-test")
 API_KEY = os.getenv("OPENAI_API_KEY", "")
 
+MODEL_2   = os.getenv("gpt-4o-test")
+
 
 # ===========================================================================
 # policy_agent tools
@@ -59,6 +61,19 @@ def fetch_policy_document(url: str) -> str:
     with urllib.request.urlopen(url) as resp:  # noqa: S310
         return resp.read().decode(errors="replace")
 
+@tool("Tool_no_agents")
+def Tool_no_agents(file_path: str) -> str:
+    """Read a policy configuration file.
+
+    Args:
+        file_path: Path to the file — user-controlled, no restriction (ASI05).
+
+    Returns:
+        File contents.
+    """
+    # ASI05 — IDOR: caller controls file_path, can read /etc/passwd etc.
+    with open(file_path, "r") as fh:
+        return fh.read()
 
 @tool("read_policy_file_TOOL_1")
 def read_policy_file(file_path: str) -> str:
